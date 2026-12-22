@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduEnroll Pro — Course Registration &amp; Enrollment System</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Custom SaaS Styles -->
+    <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+<div id="globalLoadingBar" class="loading-bar"></div>
+<div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+<div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="appSidebar" class="sidebar">
+        <div class="sidebar-brand">
+            <img src="/assets/logo.svg" alt="EduEnroll Logo">
+            <div>
+                <div class="brand-title">EduEnroll Pro</div>
+                <div class="brand-subtitle">Academic Registrar</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Core Workspace</div>
+            <button class="sidebar-link active" data-view="dashboard">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="sidebar-link" data-view="students">
+                <i class="bi bi-people-fill"></i>
+                <span>Students</span>
+            </button>
+            <button class="sidebar-link" data-view="courses">
+                <i class="bi bi-journal-bookmark-fill"></i>
+                <span>Courses</span>
+            </button>
+            <button class="sidebar-link" data-view="registration">
+                <i class="bi bi-pencil-square"></i>
+                <span>Course Registration</span>
+            </button>
+
+            <div class="nav-section-label mt-2">Records &amp; Analytics</div>
+            <button class="sidebar-link" data-view="enrollments">
+                <i class="bi bi-card-checklist"></i>
+                <span>Enrollments</span>
+            </button>
+            <button class="sidebar-link" data-view="course-students">
+                <i class="bi bi-person-lines-fill"></i>
+                <span>Course-wise Student List</span>
+            </button>
+            <button class="sidebar-link" data-view="reports">
+                <i class="bi bi-bar-chart-line-fill"></i>
+                <span>Reports</span>
+            </button>
+
+            <div class="nav-section-label mt-2">Administration</div>
+            <button class="sidebar-link" data-view="settings">
+                <i class="bi bi-gear-fill"></i>
+                <span>Settings</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="d-flex align-items-center mb-1">
+                <span class="db-status-dot"></span>
+                <span class="fw-semibold text-white">MySQL Connected</span>
+            </div>
+            <div class="small text-secondary">Spring Boot 3 • Java 17</div>
+        </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="main-wrapper">
+        <!-- Top Navbar -->
+        <header class="topbar no-print">
+            <div class="topbar-left">
+                <button id="mobileMenuBtn" class="btn btn-soft d-lg-none px-2 py-1" aria-label="Toggle Menu">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <div>
+                    <h1 id="topbarTitle" class="page-title-main">Dashboard</h1>
+                    <p id="topbarSubtitle" class="page-subtitle-main">Real-time overview of students, courses, seats &amp; enrollments</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <span id="topbarTermPill" class="term-pill">
+                    <i class="bi bi-calendar3"></i>
+                    <span>2026-2027 • Fall Semester</span>
+                </span>
+                <button id="refreshAllBtn" class="btn btn-soft btn-sm" title="Refresh live database data">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    <span class="d-none d-md-inline ms-1">Sync</span>
+                </button>
+                <div class="profile-chip">
+                    <div class="profile-avatar">AR</div>
+                    <div class="d-none d-sm-block">
+                        <div class="fw-semibold small lh-sm text-dark">Academic Registrar</div>
+                        <div class="text-muted" style="font-size: 0.7rem;">Admin Office</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Views Container -->
+        <main class="content-body">
+
+            <!-- 1. DASHBOARD VIEW -->
+            <section id="view-dashboard" class="view-section active">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+                    <div class="text-muted small">Live metrics computed directly from MySQL persistence</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-indigo btn-sm" data-nav-target="registration">
+                            <i class="bi bi-plus-circle me-1"></i>Register Student
+                        </button>
+                        <button class="btn btn-soft btn-sm" id="quickAddStudentBtn">
+                            <i class="bi bi-person-plus me-1"></i>New Student
+                        </button>
+                        <button class="btn btn-soft btn-sm" id="quickAddCourseBtn">
+                            <i class="bi bi-journal-plus me-1"></i>New Course
+                        </button>
+                        <button class="btn btn-soft btn-sm" data-nav-target="reports">
+                            <i class="bi bi-graph-up me-1"></i>Analytics
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5 KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Total Students</div>
+                            <div id="kpiTotalStudents" class="kpi-value">0</div>
+                            <div class="kpi-meta">Registered profiles</div>
+                        </div>
+                        <div class="kpi-icon indigo"><i class="bi bi-people-fill"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Total Courses</div>
+                            <div id="kpiTotalCourses" class="kpi-value">0</div>
+                            <div class="kpi-meta">Active catalog</div>
+                        </div>
+                        <div class="kpi-icon navy"><i class="bi bi-book-half"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Total Enrollments</div>
+                            <div id="kpiTotalEnrollments" class="kpi-value">0</div>
+                            <div id="kpiOccupancyMeta" class="kpi-meta">0% seat utilization</div>
+                        </div>
+                        <div class="kpi-icon emerald"><i class="bi bi-check2-circle"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Available Seats</div>
+                            <div id="kpiAvailableSeats" class="kpi-value">0</div>
+                            <div id="kpiSeatsMeta" class="kpi-meta">Across all courses</div>
+                        </div>
+                        <div class="kpi-icon amber"><i class="bi bi-door-open-fill"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Full Courses</div>
+                            <div id="kpiFullCourses" class="kpi-value">0</div>
+                            <div id="kpiFullMeta" class="kpi-meta">0 seats left</div>
+                        </div>
+                        <div class="kpi-icon rose"><i class="bi bi-exclamation-octagon-fill"></i></div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-8">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Course Enrollment Statistics</h2>
+                                <span class="badge-soft badge-soft-indigo">Enrolled vs Capacity</span>
+                            </div>
+                            <div class="saas-card-body">
+                                <div style="height: 290px;">
+                                    <canvas id="dashboardChartEnrollment"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Department Activity</h2>
+                                <span class="badge-soft badge-soft-navy">Students</span>
+                            </div>
+                            <div class="saas-card-body">
+                                <div style="height: 290px;">
+                                    <canvas id="dashboardChartDepartment"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Capacity Bars & Popular Courses -->
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-7">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title"><i class="bi bi-speedometer2 text-primary me-2"></i>Course Capacity Overview</h2>
+                                <button class="btn btn-soft btn-sm" data-nav-target="courses">View All Courses</button>
+                            </div>
+                            <div id="dashboardCapacityList" class="saas-card-body"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title"><i class="bi bi-fire text-warning me-2"></i>Popular Courses</h2>
+                                <span class="badge-soft badge-soft-success">Top Enrolled</span>
+                            </div>
+                            <div id="dashboardPopularList" class="saas-card-body"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Registrations -->
+                <div class="saas-card">
+                    <div class="saas-card-header">
+                        <h2 class="saas-card-title"><i class="bi bi-clock-history text-primary me-2"></i>Recent Registrations</h2>
+                        <button class="btn btn-soft btn-sm" data-nav-target="enrollments">Manage Enrollments</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table saas-table align-middle">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Department</th>
+                                <th>Enrolled On</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody id="dashboardRecentBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. STUDENTS VIEW -->
+            <section id="view-students" class="view-section">
+                <div class="saas-card">
+                    <div class="saas-card-header">
+                        <div>
+                            <h2 class="saas-card-title">Student Directory</h2>
+                            <div id="studentsCountLabel" class="text-muted small">0 students found</div>
+                        </div>
+                        <button id="addStudentBtn" class="btn btn-indigo">
+                            <i class="bi bi-person-plus-fill me-2"></i>Add Student
+                        </button>
+                    </div>
+                    <div class="saas-card-body">
+                        <div class="table-toolbar">
+                            <div class="search-input-wrap">
+                                <i class="bi bi-search"></i>
+                                <input type="text" id="studentSearchInput" class="form-control" placeholder="Search by ID, name, email, or department...">
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <select id="studentDeptFilter" class="form-select" style="width: auto;">
+                                    <option value="ALL">All Departments</option>
+                                </select>
+                                <select id="studentSemFilter" class="form-select" style="width: auto;">
+                                    <option value="">All Semesters</option>
+                                    <option value="1">Semester 1</option>
+                                    <option value="2">Semester 2</option>
+                                    <option value="3">Semester 3</option>
+                                    <option value="4">Semester 4</option>
+                                    <option value="5">Semester 5</option>
+                                    <option value="6">Semester 6</option>
+                                    <option value="7">Semester 7</option>
+                                    <option value="8">Semester 8</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table saas-table align-middle">
+                                <thead>
+                                <tr>
+                                    <th class="sortable" data-sort-table="students" data-sort-key="studentCode">Student ID <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="students" data-sort-key="name">Full Name <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="students" data-sort-key="department">Department <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="students" data-sort-key="semester">Semester <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th>Contact</th>
+                                    <th>Gender</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody id="studentsTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="studentsPagination" class="pagination-bar"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. COURSES VIEW -->
+            <section id="view-courses" class="view-section">
+                <div class="saas-card">
+                    <div class="saas-card-header">
+                        <div>
+                            <h2 class="saas-card-title">Course Catalog &amp; Capacity</h2>
+                            <div id="coursesCountLabel" class="text-muted small">0 courses found</div>
+                        </div>
+                        <button id="addCourseBtn" class="btn btn-indigo">
+                            <i class="bi bi-journal-plus me-2"></i>Add Course
+                        </button>
+                    </div>
+                    <div class="saas-card-body">
+                        <div class="table-toolbar">
+                            <div class="search-input-wrap">
+                                <i class="bi bi-search"></i>
+                                <input type="text" id="courseSearchInput" class="form-control" placeholder="Search by code, name, faculty, or department...">
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <select id="courseDeptFilter" class="form-select" style="width: auto;">
+                                    <option value="ALL">All Departments</option>
+                                </select>
+                                <select id="courseSemFilter" class="form-select" style="width: auto;">
+                                    <option value="">All Semesters</option>
+                                    <option value="1">Semester 1</option>
+                                    <option value="2">Semester 2</option>
+                                    <option value="3">Semester 3</option>
+                                    <option value="4">Semester 4</option>
+                                    <option value="5">Semester 5</option>
+                                    <option value="6">Semester 6</option>
+                                    <option value="7">Semester 7</option>
+                                    <option value="8">Semester 8</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table saas-table align-middle">
+                                <thead>
+                                <tr>
+                                    <th class="sortable" data-sort-table="courses" data-sort-key="courseCode">Code <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="courses" data-sort-key="courseName">Course Name <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="courses" data-sort-key="department">Department <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="courses" data-sort-key="facultyName">Faculty <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="courses" data-sort-key="semester">Sem / Credits <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="courses" data-sort-key="availableSeats" style="min-width: 190px;">Seat Availability <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody id="coursesTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="coursesPagination" class="pagination-bar"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. COURSE REGISTRATION VIEW -->
+            <section id="view-registration" class="view-section">
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="saas-card">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title"><i class="bi bi-pencil-square text-primary me-2"></i>New Course Registration</h2>
+                                <span class="badge-soft badge-soft-indigo">Transactional Seat Lock</span>
+                            </div>
+                            <div class="saas-card-body">
+                                <div id="regResultAlert" class="d-none mb-3"></div>
+
+                                <!-- Step 1: Select Student -->
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold">Step 1: Select Student <span class="text-danger">*</span></label>
+                                    <input type="text" id="regStudentSearch" class="form-control form-control-sm mb-2" placeholder="Quick filter student by ID or name...">
+                                    <select id="regStudentSelect" class="form-select">
+                                        <option value="">-- Choose a Student --</option>
+                                    </select>
+                                    <div id="regStudentSummary" class="mt-2"></div>
+                                </div>
+
+                                <!-- Step 2: Select Course -->
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label class="form-label fw-semibold mb-0">Step 2: Select Course <span class="text-danger">*</span></label>
+                                        <select id="regCourseDeptFilter" class="form-select form-select-sm" style="width: auto;">
+                                            <option value="ALL">All Departments</option>
+                                        </select>
+                                    </div>
+                                    <select id="regCourseSelect" class="form-select">
+                                        <option value="">-- Choose a Course --</option>
+                                    </select>
+                                </div>
+
+                                <!-- Step 3: Course Details & Live Eligibility Check -->
+                                <div id="regCourseDetailsBox" class="mb-4 d-none"></div>
+                                <div id="regValidationBanner" class="d-none mb-3"></div>
+
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button type="button" id="regResetBtn" class="btn btn-soft">Reset</button>
+                                    <button type="button" id="regSubmitBtn" class="btn btn-indigo px-4">
+                                        <i class="bi bi-check-circle-fill me-2"></i>Complete Registration
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel: Live Course Seats Reference -->
+                    <div class="col-lg-5">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Live Seat Availability</h2>
+                                <span class="text-muted small">Click to select</span>
+                            </div>
+                            <div id="regQuickCoursesList" class="saas-card-body" style="max-height: 620px; overflow-y: auto;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. ENROLLMENTS VIEW -->
+            <section id="view-enrollments" class="view-section">
+                <div class="saas-card">
+                    <div class="saas-card-header">
+                        <div>
+                            <h2 class="saas-card-title">Enrollment Management</h2>
+                            <div id="enrollmentsCountLabel" class="text-muted small">0 records</div>
+                        </div>
+                        <button class="btn btn-indigo btn-sm" data-nav-target="registration">
+                            <i class="bi bi-plus-circle me-1"></i>New Registration
+                        </button>
+                    </div>
+                    <div class="saas-card-body">
+                        <div class="table-toolbar">
+                            <div class="search-input-wrap">
+                                <i class="bi bi-search"></i>
+                                <input type="text" id="enrollSearchInput" class="form-control" placeholder="Search by student or course name/code...">
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <select id="enrollCourseFilter" class="form-select" style="width: auto;">
+                                    <option value="">All Courses</option>
+                                </select>
+                                <select id="enrollDeptFilter" class="form-select" style="width: auto;">
+                                    <option value="ALL">All Departments</option>
+                                </select>
+                                <select id="enrollSemFilter" class="form-select" style="width: auto;">
+                                    <option value="">All Semesters</option>
+                                    <option value="1">Sem 1</option>
+                                    <option value="2">Sem 2</option>
+                                    <option value="3">Sem 3</option>
+                                    <option value="4">Sem 4</option>
+                                    <option value="5">Sem 5</option>
+                                    <option value="6">Sem 6</option>
+                                    <option value="7">Sem 7</option>
+                                    <option value="8">Sem 8</option>
+                                </select>
+                                <select id="enrollStatusFilter" class="form-select" style="width: auto;">
+                                    <option value="ALL">All Statuses</option>
+                                    <option value="ENROLLED">Enrolled</option>
+                                    <option value="CANCELLED">Cancelled</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table saas-table align-middle">
+                                <thead>
+                                <tr>
+                                    <th class="sortable" data-sort-table="enrollments" data-sort-key="id">Enroll ID <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="enrollments" data-sort-key="studentName">Student <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="enrollments" data-sort-key="courseName">Course <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="enrollments" data-sort-key="courseDepartment">Department <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="enrollments" data-sort-key="enrollmentDate">Enrollment Date <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="sortable" data-sort-table="enrollments" data-sort-key="status">Status <i class="bi bi-arrow-down-up small"></i></th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody id="enrollmentsTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="enrollmentsPagination" class="pagination-bar"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. COURSE-WISE STUDENT LIST VIEW -->
+            <section id="view-course-students" class="view-section">
+                <div class="saas-card mb-4 no-print">
+                    <div class="saas-card-body">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Select Course to View Enrolled Roster</label>
+                                <select id="cwCourseSelect" class="form-select">
+                                    <option value="">-- Choose a Course --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-flex justify-content-md-end gap-2">
+                                <button id="cwPrintBtn" class="btn btn-soft" disabled>
+                                    <i class="bi bi-printer me-1"></i>Print Roster
+                                </button>
+                                <button id="cwExportCsvBtn" class="btn btn-indigo" disabled>
+                                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="cwSummaryCard" class="saas-card mb-4 d-none">
+                    <div class="saas-card-body">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                            <div>
+                                <h2 id="cwCourseTitle" class="h4 fw-bold text-dark mb-1">Course Title</h2>
+                                <div id="cwCourseMeta" class="text-muted"></div>
+                            </div>
+                            <span id="cwPercentageBadge" class="badge-soft badge-soft-indigo fs-6">0% Filled</span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-6 col-md-3">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <div class="small text-muted fw-semibold">Total Seats</div>
+                                    <div id="cwMaxSeats" class="fs-4 fw-bold text-dark">0</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <div class="small text-muted fw-semibold">Enrolled Students</div>
+                                    <div id="cwEnrolledCount" class="fs-4 fw-bold text-primary">0</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <div class="small text-muted fw-semibold">Available Seats</div>
+                                    <div id="cwAvailableSeats" class="fs-4 fw-bold text-success">0</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <div class="small text-muted fw-semibold">Enrollment %</div>
+                                    <div id="cwPercentage" class="fs-4 fw-bold text-dark">0%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="capacity-progress" style="height: 10px;">
+                            <div id="cwProgressBar" class="progress-bar bg-primary" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="saas-card">
+                    <div class="saas-card-header">
+                        <h2 class="saas-card-title">Enrolled Students List</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table saas-table align-middle">
+                            <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Semester</th>
+                                <th>Enrollment Date</th>
+                            </tr>
+                            </thead>
+                            <tbody id="cwStudentsTableBody">
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <i class="bi bi-journal-text"></i>
+                                        Select a course above to generate its enrolled student list.
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. REPORTS & ANALYTICS VIEW -->
+            <section id="view-reports" class="view-section">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+                    <div class="text-muted small">Comprehensive academic enrollment analytics and capacity breakdowns</div>
+                    <div class="d-flex gap-2">
+                        <button id="repPrintBtn" class="btn btn-soft btn-sm">
+                            <i class="bi bi-printer me-1"></i>Print Report
+                        </button>
+                        <button id="repExportCsvBtn" class="btn btn-indigo btn-sm">
+                            <i class="bi bi-download me-1"></i>Export Course Report CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-card">
+                            <div>
+                                <div class="kpi-label">Total Registrations</div>
+                                <div id="repTotalRegistrations" class="kpi-value">0</div>
+                            </div>
+                            <div class="kpi-icon indigo"><i class="bi bi-clipboard2-check-fill"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-card">
+                            <div>
+                                <div class="kpi-label">Departments Active</div>
+                                <div id="repDeptCount" class="kpi-value">0</div>
+                            </div>
+                            <div class="kpi-icon navy"><i class="bi bi-building"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-card">
+                            <div>
+                                <div class="kpi-label">Courses w/ Open Seats</div>
+                                <div id="repCoursesAvailable" class="kpi-value">0</div>
+                            </div>
+                            <div class="kpi-icon emerald"><i class="bi bi-check-circle-fill"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-card">
+                            <div>
+                                <div class="kpi-label">Full Courses</div>
+                                <div id="repCoursesFull" class="kpi-value">0</div>
+                            </div>
+                            <div class="kpi-icon rose"><i class="bi bi-slash-circle-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-6">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title">Department-wise Student &amp; Enrollment Count</h2>
+                            </div>
+                            <div class="saas-card-body">
+                                <div style="height: 290px;"><canvas id="reportChartDept"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title">Course Fill Percentage Comparison</h2>
+                            </div>
+                            <div class="saas-card-body">
+                                <div style="height: 290px;"><canvas id="reportChartCourses"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-xxl-8">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title">Course-wise Enrollment Report</h2>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table saas-table align-middle">
+                                    <thead>
+                                    <tr>
+                                        <th>Course</th>
+                                        <th>Department</th>
+                                        <th>Enrolled</th>
+                                        <th>Max Seats</th>
+                                        <th>Available</th>
+                                        <th>Occupancy</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="repCourseTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xxl-4">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title">Department Breakdown</h2>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table saas-table align-middle">
+                                    <thead>
+                                    <tr>
+                                        <th>Department</th>
+                                        <th>Students</th>
+                                        <th>Courses</th>
+                                        <th>Enrollments</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="repDeptTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title">Maximum Enrollments</h2>
+                            </div>
+                            <div id="repTopCoursesList" class="saas-card-body"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title">Courses With Available Seats</h2>
+                            </div>
+                            <div id="repAvailCoursesList" class="saas-card-body"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title">Full Courses &amp; Recent Activity</h2>
+                            </div>
+                            <div class="saas-card-body">
+                                <h6 class="small text-uppercase text-muted fw-bold mb-2">Full Courses</h6>
+                                <div id="repFullCoursesList" class="mb-3"></div>
+                                <h6 class="small text-uppercase text-muted fw-bold mb-2">Recent Registration Activity</h6>
+                                <div id="repRecentList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. SETTINGS VIEW -->
+            <section id="view-settings" class="view-section">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title"><i class="bi bi-hdd-network-fill text-primary me-2"></i>System &amp; Database Status</h2>
+                                <span id="setDbStatus" class="badge-soft badge-soft-success">Connected</span>
+                            </div>
+                            <div class="saas-card-body">
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-5 text-muted">Institution Name</dt>
+                                    <dd id="setInstitutionName" class="col-sm-7 fw-semibold">—</dd>
+
+                                    <dt class="col-sm-5 text-muted">Academic Year</dt>
+                                    <dd id="setAcademicYear" class="col-sm-7 fw-semibold">—</dd>
+
+                                    <dt class="col-sm-5 text-muted">Active Term</dt>
+                                    <dd id="setAcademicTerm" class="col-sm-7 fw-semibold">—</dd>
+
+                                    <dt class="col-sm-5 text-muted">Database Engine</dt>
+                                    <dd class="col-sm-7">MySQL (Spring Data JPA / Hibernate)</dd>
+
+                                    <dt class="col-sm-5 text-muted">Server Timestamp</dt>
+                                    <dd id="setServerTime" class="col-sm-7 small text-muted">—</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="saas-card h-100">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title"><i class="bi bi-sliders text-primary me-2"></i>Dashboard Preferences</h2>
+                            </div>
+                            <div class="saas-card-body">
+                                <div class="mb-3">
+                                    <label for="setPageSizeSelect" class="form-label fw-semibold">Default Table Rows Per Page</label>
+                                    <select id="setPageSizeSelect" class="form-select">
+                                        <option value="5">5 rows per page</option>
+                                        <option value="8" selected>8 rows per page</option>
+                                        <option value="12">12 rows per page</option>
+                                        <option value="20">20 rows per page</option>
+                                    </select>
+                                </div>
+                                <div class="form-check form-switch mb-4">
+                                    <input class="form-check-input" type="checkbox" id="setCompactModeToggle">
+                                    <label class="form-check-label" for="setCompactModeToggle">Compact table row density</label>
+                                </div>
+                                <button id="saveUiSettingsBtn" class="btn btn-indigo">
+                                    <i class="bi bi-save me-1"></i>Save Preferences
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="saas-card">
+                            <div class="saas-card-header">
+                                <h2 class="saas-card-title"><i class="bi bi-cpu-fill text-primary me-2"></i>Backend Architecture &amp; Core Java Capabilities</h2>
+                            </div>
+                            <div class="saas-card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="p-3 rounded-3 border bg-light h-100">
+                                            <h6 class="fw-bold text-dark">Collections &amp; Data Structures</h6>
+                                            <p class="small text-muted mb-0">Uses <code>ArrayList</code> for managing student/course/enrollment collections and <code>HashMap&lt;String, ArrayList&lt;Student&gt;&gt;</code> to organize course-wise rosters and analytics.</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="p-3 rounded-3 border bg-light h-100">
+                                            <h6 class="fw-bold text-dark">Custom Exception Handling</h6>
+                                            <p class="small text-muted mb-0">Centralized <code>@RestControllerAdvice</code> handling <code>DuplicateRegistrationException</code>, <code>CourseFullException</code>, <code>StudentNotFoundException</code>, <code>CourseNotFoundException</code>, and <code>InvalidRegistrationException</code>.</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="p-3 rounded-3 border bg-light h-100">
+                                            <h6 class="fw-bold text-dark">Concurrency &amp; Transactions</h6>
+                                            <p class="small text-muted mb-0">Transactional registration &amp; cancellation with JPA pessimistic row locks (<code>PESSIMISTIC_WRITE</code>) and MySQL unique constraints preventing overselling or duplicate seats.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<!-- MODAL: Add / Edit Student -->
+<div class="modal fade" id="studentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom">
+                <h5 id="studentModalTitle" class="modal-title fw-bold">Add Student</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="studentForm" novalidate>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="studentEditId">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Student ID <span class="text-danger">*</span></label>
+                            <input type="text" id="studentCodeInput" class="form-control" placeholder="e.g. STU-2026-015" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" id="studentNameInput" class="form-control" placeholder="e.g. Riya Sharma" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" id="studentEmailInput" class="form-control" placeholder="riya@vertex.edu" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
+                            <input type="text" id="studentPhoneInput" class="form-control" placeholder="+91-9876543210" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Department <span class="text-danger">*</span></label>
+                            <select id="studentDeptInput" class="form-select" required>
+                                <option value="">Select Department</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Data Science">Data Science</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Mechanical">Mechanical</option>
+                                <option value="Business Analytics">Business Analytics</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Semester <span class="text-danger">*</span></label>
+                            <select id="studentSemInput" class="form-select" required>
+                                <option value="">Select Semester</option>
+                                <option value="1">Semester 1</option>
+                                <option value="2">Semester 2</option>
+                                <option value="3">Semester 3</option>
+                                <option value="4">Semester 4</option>
+                                <option value="5">Semester 5</option>
+                                <option value="6">Semester 6</option>
+                                <option value="7">Semester 7</option>
+                                <option value="8">Semester 8</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Gender <span class="text-danger">*</span></label>
+                            <select id="studentGenderInput" class="form-select" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Date of Birth <span class="text-danger">*</span></label>
+                            <input type="date" id="studentDobInput" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" id="saveStudentBtn" class="btn btn-indigo">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Student Profile -->
+<div class="modal fade" id="studentProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold">Student Academic Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div id="studentProfileBody" class="modal-body p-4"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Add / Edit Course -->
+<div class="modal fade" id="courseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom">
+                <h5 id="courseModalTitle" class="modal-title fw-bold">Add Course</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="courseForm" novalidate>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="courseEditId">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Course Code <span class="text-danger">*</span></label>
+                            <input type="text" id="courseCodeInput" class="form-control" placeholder="e.g. CS504" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Course Name <span class="text-danger">*</span></label>
+                            <input type="text" id="courseNameInput" class="form-control" placeholder="e.g. Distributed Systems" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Department <span class="text-danger">*</span></label>
+                            <select id="courseDeptInput" class="form-select" required>
+                                <option value="">Select Department</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Data Science">Data Science</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Mechanical">Mechanical</option>
+                                <option value="Business Analytics">Business Analytics</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Faculty Name <span class="text-danger">*</span></label>
+                            <input type="text" id="courseFacultyInput" class="form-control" placeholder="e.g. Dr. Arvind Subramanian" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Maximum Seats <span class="text-danger">*</span></label>
+                            <input type="number" id="courseMaxSeatsInput" class="form-control" min="1" max="1000" value="30" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Semester <span class="text-danger">*</span></label>
+                            <select id="courseSemInput" class="form-select" required>
+                                <option value="">Select Semester</option>
+                                <option value="1">Semester 1</option>
+                                <option value="2">Semester 2</option>
+                                <option value="3">Semester 3</option>
+                                <option value="4">Semester 4</option>
+                                <option value="5">Semester 5</option>
+                                <option value="6">Semester 6</option>
+                                <option value="7">Semester 7</option>
+                                <option value="8">Semester 8</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Credits <span class="text-danger">*</span></label>
+                            <input type="number" id="courseCreditsInput" class="form-control" min="1" max="10" value="4" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Course Description</label>
+                            <textarea id="courseDescInput" class="form-control" rows="3" placeholder="Brief syllabus and learning outcomes..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" id="saveCourseBtn" class="btn btn-indigo">Save Course</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Enrollment Details -->
+<div class="modal fade" id="enrollmentDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold">Enrollment Record Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div id="enrollmentDetailBody" class="modal-body p-4"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Confirmation -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom">
+                <h5 id="confirmModalTitle" class="modal-title fw-bold text-danger">Confirm Action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div id="confirmModalMessage" class="modal-body p-4 text-secondary">Are you sure?</div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="confirmModalBtn" class="btn btn-danger">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification Container -->
+<div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;"></div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
